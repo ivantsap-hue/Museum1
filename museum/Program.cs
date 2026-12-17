@@ -109,10 +109,12 @@ namespace Museum
 
         static void SearchMenu()
         {
-            Console.WriteLine("Пошук: 1 - за назвою, 2 - за автором");
+            Console.WriteLine("Пошук: 1 - за назвою, 2 - за автором, 3 - за розділом, 4 - за роком");
             string choice = ReadText("Ваш вибір: ");
             if (choice == "1") SearchByName();
             else if (choice == "2") SearchByAuthor();
+            else if (choice == "3") SearchBySection();
+            else if (choice == "4") SearchByYear();
             else Console.WriteLine("Невірний пункт меню.");
         }
 
@@ -144,6 +146,37 @@ namespace Museum
                 }
             }
             if (found == 0) Console.WriteLine("Нічого не знайдено.");
+        }
+
+        static void SearchBySection()
+        {
+            int section = ReadSection();
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (sectionCodes[i] == section)
+                {
+                    PrintExhibit(i);
+                    found++;
+                }
+            }
+            if (found == 0) Console.WriteLine("У цьому розділі експонатів немає.");
+        }
+
+        static void SearchByYear()
+        {
+            int from = ReadInt("Рік від: ", 1, 2026);
+            int to = ReadInt("Рік до: ", from, 2026);
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (years[i] >= from && years[i] <= to)
+                {
+                    PrintExhibit(i);
+                    found++;
+                }
+            }
+            if (found == 0) Console.WriteLine("Експонатів за цей період немає.");
         }
 
         static bool HasText(string text, string part)

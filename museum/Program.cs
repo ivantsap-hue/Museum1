@@ -24,6 +24,9 @@ namespace Museum
         static string[] sectionNames = { "Живопис", "Скульптура", "Зброя", "Монети", "Меблі" };
         static string[] conditionNames = { "добрий", "реставрація" };
 
+        static int[] sectionCounts = new int[SectionCount];
+        static double[] sectionValues = new double[SectionCount];
+
         static int count = 0;
         static int nextId = 1;
 
@@ -43,6 +46,7 @@ namespace Museum
                 else if (choice == "6") ShowAbout();
                 else if (choice == "7") ShowTable();
                 else if (choice == "8") ShowGrid();
+                else if (choice == "9") ShowTotals();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -60,8 +64,40 @@ namespace Museum
             Console.WriteLine("6 - про програму");
             Console.WriteLine("7 - таблиця експонатів");
             Console.WriteLine("8 - таблиця за розділами і станом");
+            Console.WriteLine("9 - підсумки за розділами");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
+        }
+
+        static void CalcTotals()
+        {
+            for (int s = 0; s < SectionCount; s++)
+            {
+                sectionCounts[s] = 0;
+                sectionValues[s] = 0;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                int s = sectionCodes[i] - 1;
+                sectionCounts[s]++;
+                sectionValues[s] += values[i];
+            }
+        }
+
+        static void ShowTotals()
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Експонатів немає.");
+                return;
+            }
+            CalcTotals();
+            Console.WriteLine("Розділ".PadRight(14) + "Експонатів".PadLeft(12));
+            Console.WriteLine(new string('-', 26));
+            for (int s = 0; s < SectionCount; s++)
+            {
+                Console.WriteLine(sectionNames[s].PadRight(14) + sectionCounts[s].ToString().PadLeft(12));
+            }
         }
 
         static double[,] BuildGrid()

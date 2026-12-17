@@ -49,7 +49,46 @@ namespace Museum
 
         static void AddExhibit()
         {
-            Console.WriteLine("Додавання ще не реалізовано.");
+            if (count >= Capacity)
+            {
+                Console.WriteLine("Сховище повне.");
+                return;
+            }
+            string name = ReadText("Назва: ");
+            string author = ReadText("Автор: ");
+            int year = ReadInt("Рік створення: ", 1, 2026);
+            int section = ReadSection();
+            double value = ReadDouble("Оцінна вартість: ");
+            string condition = ReadText("Стан: ");
+            bool isExhibited = ReadYesNo("Виставлений? (y/n): ");
+
+            StoreExhibit(name, author, year, section, value, condition, isExhibited);
+            Console.WriteLine("Експонат додано, інвентарний номер " + ids[count - 1] + ".");
+        }
+
+        static void StoreExhibit(string name, string author, int year, int section,
+                                 double value, string condition, bool isExhibited)
+        {
+            ids[count] = nextId;
+            names[count] = name;
+            authors[count] = author;
+            years[count] = year;
+            sectionCodes[count] = section;
+            values[count] = value;
+            conditions[count] = condition;
+            exhibited[count] = isExhibited;
+            count++;
+            nextId++;
+        }
+
+        static int ReadSection()
+        {
+            Console.WriteLine("Розділи експозиції:");
+            for (int i = 0; i < SectionCount; i++)
+            {
+                Console.WriteLine((i + 1) + " - " + sectionNames[i]);
+            }
+            return ReadInt("Оберіть розділ (код): ", 1, SectionCount);
         }
 
         static void ShowAllExhibits()
@@ -66,6 +105,56 @@ namespace Museum
                 Console.WriteLine(ids[i] + "  " + names[i] + " | " + authors[i] + " | " + years[i]
                     + " | " + sectionNames[sectionCodes[i] - 1] + " | " + values[i].ToString("F2")
                     + " | " + conditions[i] + " | " + shown);
+            }
+        }
+
+        static string ReadText(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine();
+                if (!string.IsNullOrWhiteSpace(text)) return text.Trim();
+                Console.WriteLine("Поле не може бути порожнім.");
+            }
+        }
+
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                int number;
+                if (int.TryParse(Console.ReadLine(), out number) && number >= min && number <= max)
+                {
+                    return number;
+                }
+                Console.WriteLine("Введіть ціле число від " + min + " до " + max + ".");
+            }
+        }
+
+        static double ReadDouble(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                double number;
+                if (double.TryParse(Console.ReadLine(), out number) && number >= 0)
+                {
+                    return number;
+                }
+                Console.WriteLine("Введіть невід'ємне число.");
+            }
+        }
+
+        static bool ReadYesNo(string prompt)
+        {
+            while (true)
+            {
+                string answer = ReadText(prompt).ToLower();
+                if (answer == "y") return true;
+                if (answer == "n") return false;
+                Console.WriteLine("Введіть y або n.");
             }
         }
     }

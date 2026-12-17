@@ -234,8 +234,31 @@ namespace Museum
                 Console.WriteLine("Експонат з таким номером не знайдено.");
                 return;
             }
-            Console.WriteLine("Знайдено:");
             PrintExhibit(index);
+            bool sure = ReadYesNo("Видалити цей експонат? (y/n): ");
+            if (!sure)
+            {
+                Console.WriteLine("Видалення скасовано.");
+                return;
+            }
+            RemoveAt(index);
+            Console.WriteLine("Експонат видалено.");
+        }
+
+        static void RemoveAt(int index)
+        {
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1];
+                names[i] = names[i + 1];
+                authors[i] = authors[i + 1];
+                years[i] = years[i + 1];
+                sectionCodes[i] = sectionCodes[i + 1];
+                values[i] = values[i + 1];
+                conditions[i] = conditions[i + 1];
+                exhibited[i] = exhibited[i + 1];
+            }
+            count--;
         }
 
         static string ReadText(string prompt)

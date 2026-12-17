@@ -65,7 +65,18 @@ namespace Museum
             Console.WriteLine("Місткість: " + Capacity + " експонатів");
             Console.WriteLine("Зараз експонатів: " + count);
             Console.WriteLine("Розділів експозиції: " + SectionCount);
+            Console.WriteLine("Сумарна оцінна вартість: " + TotalValue().ToString("F2"));
             Pause();
+        }
+
+        static double TotalValue()
+        {
+            double sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+            return sum;
         }
 
         static void Pause()

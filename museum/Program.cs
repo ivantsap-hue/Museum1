@@ -6,7 +6,7 @@ namespace Museum
     internal class Program
     {
         const int Capacity = 100;
-        const int SectionCount = 5;
+        const int SectionCapacity = 20;
         const int ConditionCount = 2;
         const int SampleCount = 8;
         const double RestorationFactor = 0.6;
@@ -21,11 +21,13 @@ namespace Museum
         static string[] conditions = new string[Capacity];
         static bool[] exhibited = new bool[Capacity];
 
-        static string[] sectionNames = { "Живопис", "Скульптура", "Зброя", "Монети", "Меблі" };
+        static string[] sectionNames = new string[SectionCapacity];
+        static int sectionCount = 0;
+
         static string[] conditionNames = { "добрий", "реставрація" };
 
-        static int[] sectionCounts = new int[SectionCount];
-        static double[] sectionValues = new double[SectionCount];
+        static int[] sectionCounts = new int[SectionCapacity];
+        static double[] sectionValues = new double[SectionCapacity];
 
         static int count = 0;
         static int nextId = 1;
@@ -33,6 +35,7 @@ namespace Museum
         static void Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
+            InitSections();
             bool running = true;
             while (running)
             {
@@ -47,6 +50,7 @@ namespace Museum
                 else if (choice == "7") ShowTable();
                 else if (choice == "8") ShowGrid();
                 else if (choice == "9") ShowTotals();
+                else if (choice == "10") ShowSections();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -65,13 +69,33 @@ namespace Museum
             Console.WriteLine("7 - таблиця експонатів");
             Console.WriteLine("8 - таблиця за розділами і станом");
             Console.WriteLine("9 - підсумки за розділами");
+            Console.WriteLine("10 - довідник розділів");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
 
+        static void InitSections()
+        {
+            string[] start = { "Живопис", "Скульптура", "Зброя", "Монети", "Меблі" };
+            for (int i = 0; i < start.Length; i++)
+            {
+                sectionNames[i] = start[i];
+            }
+            sectionCount = start.Length;
+        }
+
+        static void ShowSections()
+        {
+            Console.WriteLine("Довідник розділів:");
+            for (int i = 0; i < sectionCount; i++)
+            {
+                Console.WriteLine((i + 1) + " - " + sectionNames[i]);
+            }
+        }
+
         static void CalcTotals()
         {
-            for (int s = 0; s < SectionCount; s++)
+            for (int s = 0; s < sectionCount; s++)
             {
                 sectionCounts[s] = 0;
                 sectionValues[s] = 0;
@@ -87,7 +111,7 @@ namespace Museum
         static int MostValuableSection()
         {
             int best = 0;
-            for (int s = 1; s < SectionCount; s++)
+            for (int s = 1; s < sectionCount; s++)
             {
                 if (sectionValues[s] > sectionValues[best]) best = s;
             }
@@ -107,7 +131,7 @@ namespace Museum
                 + "Вартість".PadLeft(14) + "Частка".PadLeft(10));
             Console.WriteLine(new string('-', 50));
             int totalCount = 0;
-            for (int s = 0; s < SectionCount; s++)
+            for (int s = 0; s < sectionCount; s++)
             {
                 double share = totalValue > 0 ? sectionValues[s] / totalValue * 100 : 0;
                 Console.WriteLine(sectionNames[s].PadRight(14)
@@ -136,7 +160,7 @@ namespace Museum
 
         static double[,] BuildGrid()
         {
-            double[,] grid = new double[SectionCount, ConditionCount];
+            double[,] grid = new double[SectionCapacity, ConditionCount];
             for (int i = 0; i < count; i++)
             {
                 int section = sectionCodes[i] - 1;
@@ -164,7 +188,7 @@ namespace Museum
             Console.WriteLine("Розділ".PadRight(14) + conditionNames[0].PadLeft(14)
                 + conditionNames[1].PadLeft(14) + "Разом".PadLeft(14));
             Console.WriteLine(new string('-', 56));
-            for (int s = 0; s < SectionCount; s++)
+            for (int s = 0; s < sectionCount; s++)
             {
                 double rowTotal = 0;
                 for (int c = 0; c < ConditionCount; c++)
@@ -275,11 +299,11 @@ namespace Museum
         static int ReadSection()
         {
             Console.WriteLine("Розділи експозиції:");
-            for (int i = 0; i < SectionCount; i++)
+            for (int i = 0; i < sectionCount; i++)
             {
                 Console.WriteLine((i + 1) + " - " + sectionNames[i]);
             }
-            return ReadInt("Оберіть розділ (код): ", 1, SectionCount);
+            return ReadInt("Оберіть розділ (код): ", 1, sectionCount);
         }
 
         static void ShowAllExhibits()
@@ -496,7 +520,7 @@ namespace Museum
             Console.WriteLine("Автор: Іван Цап");
             Console.WriteLine("Місткість: " + Capacity + " експонатів");
             Console.WriteLine("Зараз експонатів: " + count);
-            Console.WriteLine("Розділів експозиції: " + SectionCount);
+            Console.WriteLine("Розділів експозиції: " + sectionCount);
             Console.WriteLine("Сумарна оцінна вартість: " + TotalValue().ToString("F2"));
             Pause();
         }

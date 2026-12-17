@@ -227,6 +227,11 @@ namespace Museum
 
         static void DeleteExhibit()
         {
+            if (count == 0)
+            {
+                Console.WriteLine("Експонатів немає.");
+                return;
+            }
             int id = ReadInt("Введіть інвентарний номер: ", 1, 1000000);
             int index = FindIndexById(id);
             if (index == -1)
@@ -242,7 +247,7 @@ namespace Museum
                 return;
             }
             RemoveAt(index);
-            Console.WriteLine("Експонат видалено.");
+            Console.WriteLine("Експонат видалено. Залишилось експонатів: " + count + ".");
         }
 
         static void RemoveAt(int index)
@@ -259,6 +264,14 @@ namespace Museum
                 exhibited[i] = exhibited[i + 1];
             }
             count--;
+            ids[count] = 0;
+            names[count] = null;
+            authors[count] = null;
+            years[count] = 0;
+            sectionCodes[count] = 0;
+            values[count] = 0;
+            conditions[count] = null;
+            exhibited[count] = false;
         }
 
         static string ReadText(string prompt)

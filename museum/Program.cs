@@ -49,7 +49,46 @@ namespace Museum
 
         static void AddExhibit()
         {
-            Console.WriteLine("Додавання ще не реалізовано.");
+            if (count >= Capacity)
+            {
+                Console.WriteLine("Сховище повне.");
+                return;
+            }
+            string name = ReadText("Назва: ");
+            string author = ReadText("Автор: ");
+            int year = ReadInt("Рік створення: ", 1, 2026);
+            int section = ReadSection();
+            double value = ReadDouble("Оцінна вартість: ");
+            string condition = ReadText("Стан: ");
+            bool isExhibited = ReadYesNo("Виставлений? (y/n): ");
+
+            StoreExhibit(name, author, year, section, value, condition, isExhibited);
+            Console.WriteLine("Експонат додано, інвентарний номер " + ids[count - 1] + ".");
+        }
+
+        static void StoreExhibit(string name, string author, int year, int section,
+                                 double value, string condition, bool isExhibited)
+        {
+            ids[count] = nextId;
+            names[count] = name;
+            authors[count] = author;
+            years[count] = year;
+            sectionCodes[count] = section;
+            values[count] = value;
+            conditions[count] = condition;
+            exhibited[count] = isExhibited;
+            count++;
+            nextId++;
+        }
+
+        static int ReadSection()
+        {
+            Console.WriteLine("Розділи експозиції:");
+            for (int i = 0; i < SectionCount; i++)
+            {
+                Console.WriteLine((i + 1) + " - " + sectionNames[i]);
+            }
+            return ReadInt("Оберіть розділ (код): ", 1, SectionCount);
         }
 
         static void ShowAllExhibits()
@@ -67,6 +106,30 @@ namespace Museum
                     + " | " + sectionNames[sectionCodes[i] - 1] + " | " + values[i].ToString("F2")
                     + " | " + conditions[i] + " | " + shown);
             }
+        }
+
+        static string ReadText(string prompt)
+        {
+            Console.Write(prompt);
+            return Console.ReadLine();
+        }
+
+        static int ReadInt(string prompt, int min, int max)
+        {
+            Console.Write(prompt);
+            return int.Parse(Console.ReadLine());
+        }
+
+        static double ReadDouble(string prompt)
+        {
+            Console.Write(prompt);
+            return double.Parse(Console.ReadLine());
+        }
+
+        static bool ReadYesNo(string prompt)
+        {
+            Console.Write(prompt);
+            return Console.ReadLine().ToLower() == "y";
         }
     }
 }

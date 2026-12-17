@@ -90,14 +90,33 @@ namespace Museum
                 return;
             }
             double[,] grid = BuildGrid();
-            Console.WriteLine("Розділ".PadRight(14) + conditionNames[0].PadLeft(14) + conditionNames[1].PadLeft(14));
-            Console.WriteLine(new string('-', 42));
+            double[] colTotals = new double[ConditionCount];
+            Console.WriteLine("Розділ".PadRight(14) + conditionNames[0].PadLeft(14)
+                + conditionNames[1].PadLeft(14) + "Разом".PadLeft(14));
+            Console.WriteLine(new string('-', 56));
             for (int s = 0; s < SectionCount; s++)
             {
+                double rowTotal = 0;
+                for (int c = 0; c < ConditionCount; c++)
+                {
+                    rowTotal += grid[s, c];
+                    colTotals[c] += grid[s, c];
+                }
                 Console.WriteLine(sectionNames[s].PadRight(14)
                     + grid[s, 0].ToString("F0").PadLeft(14)
-                    + grid[s, 1].ToString("F0").PadLeft(14));
+                    + grid[s, 1].ToString("F0").PadLeft(14)
+                    + rowTotal.ToString("F0").PadLeft(14));
             }
+            Console.WriteLine(new string('-', 56));
+            double grandTotal = 0;
+            for (int c = 0; c < ConditionCount; c++)
+            {
+                grandTotal += colTotals[c];
+            }
+            Console.WriteLine("Разом".PadRight(14)
+                + colTotals[0].ToString("F0").PadLeft(14)
+                + colTotals[1].ToString("F0").PadLeft(14)
+                + grandTotal.ToString("F0").PadLeft(14));
         }
 
         static void ShowTable()

@@ -62,6 +62,16 @@ namespace Museum
             Console.WriteLine("Назва: Музей (облік експонатів)");
             Console.WriteLine("Версія: 1.0");
             Console.WriteLine("Автор: Іван Цап");
+            Console.WriteLine("Місткість: " + Capacity + " експонатів");
+            Console.WriteLine("Зараз експонатів: " + count);
+            Console.WriteLine("Розділів експозиції: " + SectionCount);
+            Pause();
+        }
+
+        static void Pause()
+        {
+            Console.WriteLine("Натисніть Enter, щоб повернутися до меню.");
+            Console.ReadLine();
         }
 
         static void AddExhibit()

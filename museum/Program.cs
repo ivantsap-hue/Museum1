@@ -22,6 +22,7 @@ namespace Museum
         static bool[] exhibited = new bool[Capacity];
 
         static string[] sectionNames = new string[SectionCapacity];
+        static bool[] sectionActive = new bool[SectionCapacity];
         static int sectionCount = 0;
 
         static string[] conditionNames = { "добрий", "реставрація" };
@@ -80,16 +81,19 @@ namespace Museum
             for (int i = 0; i < start.Length; i++)
             {
                 sectionNames[i] = start[i];
+                sectionActive[i] = true;
             }
             sectionCount = start.Length;
         }
 
         static void SectionMenu()
         {
-            Console.WriteLine("Довідник розділів: 1 - список, 2 - додати розділ");
+            Console.WriteLine("Довідник розділів: 1 - список, 2 - додати розділ, 3 - увімкнути або вимкнути, 0 - назад");
             string choice = ReadText("Ваш вибір: ");
             if (choice == "1") ShowSections();
             else if (choice == "2") AddSection();
+            else if (choice == "3") ToggleSection();
+            else if (choice == "0") return;
             else Console.WriteLine("Невірний пункт меню.");
         }
 
@@ -98,7 +102,8 @@ namespace Museum
             Console.WriteLine("Довідник розділів:");
             for (int i = 0; i < sectionCount; i++)
             {
-                Console.WriteLine((i + 1) + " - " + sectionNames[i]);
+                string state = sectionActive[i] ? "активний" : "неактивний";
+                Console.WriteLine((i + 1) + " - " + sectionNames[i] + " (" + state + ")");
             }
         }
 
@@ -116,6 +121,7 @@ namespace Museum
                 return;
             }
             sectionNames[sectionCount] = name;
+            sectionActive[sectionCount] = true;
             sectionCount++;
             Console.WriteLine("Розділ додано, код " + sectionCount + ".");
         }
@@ -127,6 +133,38 @@ namespace Museum
                 if (string.Equals(sectionNames[i], name, StringComparison.OrdinalIgnoreCase)) return i;
             }
             return -1;
+        }
+
+        static void ToggleSection()
+        {
+            ShowSections();
+            int code = ReadInt("Код розділу: ", 1, sectionCount);
+            int s = code - 1;
+            if (sectionActive[s])
+            {
+                if (ActiveSectionCount() == 1)
+                {
+                    Console.WriteLine("Не можна вимкнути останній активний розділ.");
+                    return;
+                }
+                sectionActive[s] = false;
+                Console.WriteLine("Розділ вимкнено. Експонати в ньому лишаються.");
+            }
+            else
+            {
+                sectionActive[s] = true;
+                Console.WriteLine("Розділ увімкнено.");
+            }
+        }
+
+        static int ActiveSectionCount()
+        {
+            int n = 0;
+            for (int i = 0; i < sectionCount; i++)
+            {
+                if (sectionActive[i]) n++;
+            }
+            return n;
         }
 
         static void CalcTotals()
@@ -334,12 +372,17 @@ namespace Museum
 
         static int ReadSection()
         {
-            Console.WriteLine("Розділи експозиції:");
+            Console.WriteLine("Активні розділи експозиції:");
             for (int i = 0; i < sectionCount; i++)
             {
-                Console.WriteLine((i + 1) + " - " + sectionNames[i]);
+                if (sectionActive[i]) Console.WriteLine((i + 1) + " - " + sectionNames[i]);
             }
-            return ReadInt("Оберіть розділ (код): ", 1, sectionCount);
+            while (true)
+            {
+                int code = ReadInt("Оберіть розділ (код): ", 1, sectionCount);
+                if (sectionActive[code - 1]) return code;
+                Console.WriteLine("Цей розділ неактивний. Оберіть інший.");
+            }
         }
 
         static void ShowAllExhibits()

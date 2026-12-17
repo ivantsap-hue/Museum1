@@ -110,52 +110,26 @@ namespace Museum
 
         static string ReadText(string prompt)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                string text = Console.ReadLine();
-                if (!string.IsNullOrWhiteSpace(text)) return text.Trim();
-                Console.WriteLine("Поле не може бути порожнім.");
-            }
+            Console.Write(prompt);
+            return Console.ReadLine();
         }
 
         static int ReadInt(string prompt, int min, int max)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                int number;
-                if (int.TryParse(Console.ReadLine(), out number) && number >= min && number <= max)
-                {
-                    return number;
-                }
-                Console.WriteLine("Введіть ціле число від " + min + " до " + max + ".");
-            }
+            Console.Write(prompt);
+            return int.Parse(Console.ReadLine());
         }
 
         static double ReadDouble(string prompt)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                double number;
-                if (double.TryParse(Console.ReadLine(), out number) && number >= 0)
-                {
-                    return number;
-                }
-                Console.WriteLine("Введіть невід'ємне число.");
-            }
+            Console.Write(prompt);
+            return double.Parse(Console.ReadLine());
         }
 
         static bool ReadYesNo(string prompt)
         {
-            while (true)
-            {
-                string answer = ReadText(prompt).ToLower();
-                if (answer == "y") return true;
-                if (answer == "n") return false;
-                Console.WriteLine("Введіть y або n.");
-            }
+            Console.Write(prompt);
+            return Console.ReadLine().ToLower() == "y";
         }
     }
 }

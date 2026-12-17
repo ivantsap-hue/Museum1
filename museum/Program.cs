@@ -530,7 +530,14 @@ namespace Museum
                 + totalCount.ToString().PadLeft(12)
                 + totalValue.ToString("F2").PadLeft(14)
                 + "100.0%".PadLeft(10));
-            Console.WriteLine("Найдорожчий розділ: " + sectionNames[MostValuableSection()] + ".");
+            if (totalValue > 0)
+            {
+                Console.WriteLine("Найдорожчий розділ: " + sectionNames[MostValuableSection()] + ".");
+            }
+            else
+            {
+                Console.WriteLine("Усі експонати мають нульову вартість.");
+            }
         }
 
         static double TotalValue()
@@ -557,7 +564,11 @@ namespace Museum
 
         static int ConditionIndex(string condition)
         {
-            if (condition == "потребує реставрації") return 1;
+            if (condition != null &&
+                string.Equals(condition.Trim(), "потребує реставрації", StringComparison.OrdinalIgnoreCase))
+            {
+                return 1;
+            }
             return 0;
         }
 
@@ -633,7 +644,11 @@ namespace Museum
 
         static double CalculateValue(double value, string condition)
         {
-            if (condition == "потребує реставрації") return value * RestorationFactor;
+            if (condition != null &&
+                string.Equals(condition.Trim(), "потребує реставрації", StringComparison.OrdinalIgnoreCase))
+            {
+                return value * RestorationFactor;
+            }
             return value;
         }
 
@@ -1442,25 +1457,7 @@ namespace Museum
                 Console.WriteLine($"Не вдалося записати файл: {e.Message}");
                 Console.WriteLine("Можливо, файл відкритий в Excel або іншій програмі.");
             }
-            static int ConditionIndex(string condition)
-            {
-                if (condition != null &&
-                    string.Equals(condition.Trim(), "потребує реставрації", StringComparison.OrdinalIgnoreCase))
-                {
-                    return 1;
-                }
-                return 0;
-            }
 
-            static double CalculateValue(double value, string condition)
-            {
-                if (condition != null &&
-                    string.Equals(condition.Trim(), "потребує реставрації", StringComparison.OrdinalIgnoreCase))
-                {
-                    return value * RestorationFactor;
-                }
-                return value;
-            }
         }
     }
 }

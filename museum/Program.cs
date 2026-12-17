@@ -130,6 +130,7 @@ namespace Museum
         {
             Console.Write(prompt);
             return Console.ReadLine().ToLower() == "y";
+
         }
     }
 }

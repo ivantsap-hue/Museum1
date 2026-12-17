@@ -7,6 +7,7 @@ namespace Museum
 {
     internal class Program
     {
+      
         const int Capacity = 100;
         const int SectionCapacity = 20;
         const int UserCapacity = 50;
@@ -15,6 +16,8 @@ namespace Museum
         const double RestorationFactor = 0.6;
         const int NameWidth = 22;
         const string FileName = "museum.txt";
+        const string CsvFileName = "museum.csv";
+        const string CsvSeparator = ";";
 
         // Експонати
         static int[] ids = new int[Capacity];
@@ -343,6 +346,7 @@ namespace Museum
             }
             Console.WriteLine("13 - змінити пароль");
             Console.WriteLine("14 - дослід із кодами символів");
+            Console.WriteLine("15 - експорт/імпорт CSV");
             Console.WriteLine("0 - вийти з облікового запису");
             Console.Write("Ваш вибір: ");
         }
@@ -363,6 +367,7 @@ namespace Museum
             else if (choice == "12") LoadFromFile();
             else if (choice == "13") ChangePassword();
             else if (choice == "14") RunEncodingExperiment();
+            else if (choice == "15") CsvMenu();
             else if (choice == "0")
             {
                 Console.WriteLine($"Користувач {logins[currentUserIndex]} вийшов із системи.");
@@ -1121,6 +1126,72 @@ namespace Museum
                 if (answer == "y") return true;
                 if (answer == "n") return false;
                 Console.WriteLine("Введіть y або n.");
+            }
+        }
+        static void CsvMenu()
+        {
+            if (!RequireAdmin()) return;
+
+            Console.WriteLine("=== CSV (обмін з Excel) ===");
+            Console.WriteLine("1 - експортувати експонати у CSV");
+            Console.WriteLine("0 - назад");
+            string choice = ReadText("Ваш вибір: ");
+            if (choice == "1") ExportCsv();
+            else if (choice == "0") return;
+            else Console.WriteLine("Невірний пункт меню.");
+        }
+
+        static string EscapeCsv(string value)
+        {
+            if (value == null) return "";
+            bool needQuotes = value.Contains(CsvSeparator)
+                || value.Contains("\"")
+                || value.Contains("\n")
+                || value.Contains("\r");
+            if (!needQuotes) return value;
+            // Спочатку подвоюємо внутрішні лапки, потім огортаємо все в лапки
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+
+        static void ExportCsv()
+        {
+            if (!RequireAdmin()) return;
+
+            string[] lines = new string[count + 1];
+            lines[0] = string.Join(CsvSeparator,
+                "Номер", "Назва", "Автор", "Рік", "Код розділу", "Вартість", "Стан", "Виставлений");
+
+            for (int i = 0; i < count; i++)
+            {
+                lines[i + 1] = string.Join(CsvSeparator,
+                    ids[i].ToString(CultureInfo.InvariantCulture),
+                    EscapeCsv(names[i]),
+                    EscapeCsv(authors[i]),
+                    years[i].ToString(CultureInfo.InvariantCulture),
+                    sectionCodes[i].ToString(CultureInfo.InvariantCulture),
+                    values[i].ToString("F2", CultureInfo.InvariantCulture),
+                    EscapeCsv(conditions[i]),
+                    exhibited[i] ? "1" : "0");
+            }
+
+            try
+            {
+                File.WriteAllLines(CsvFileName, lines, Encoding.UTF8);
+                Console.WriteLine($"Вивантажено записів: {count}");
+                Console.WriteLine($"Файл: {Path.GetFullPath(CsvFileName)}");
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Не вдалося зберегти: папку не знайдено.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Не вдалося зберегти: немає прав на запис у цей файл.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося записати файл: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel або іншій програмі.");
             }
         }
     }

@@ -619,24 +619,31 @@ namespace Museum
 
         static void SaveToFile()
         {
-            using (StreamWriter writer = new StreamWriter(FileName, false, Encoding.UTF8))
+            try
             {
-                writer.WriteLine("MUSEUM;" + nextId);
-                writer.WriteLine("SECTIONS;" + sectionCount);
-                for (int s = 0; s < sectionCount; s++)
+                using (StreamWriter writer = new StreamWriter(FileName, false, Encoding.UTF8))
                 {
-                    writer.WriteLine(SafeText(sectionNames[s]) + "|" + (sectionActive[s] ? "1" : "0"));
+                    writer.WriteLine("MUSEUM;" + nextId);
+                    writer.WriteLine("SECTIONS;" + sectionCount);
+                    for (int s = 0; s < sectionCount; s++)
+                    {
+                        writer.WriteLine(SafeText(sectionNames[s]) + "|" + (sectionActive[s] ? "1" : "0"));
+                    }
+                    writer.WriteLine("EXHIBITS;" + count);
+                    for (int i = 0; i < count; i++)
+                    {
+                        writer.WriteLine(ids[i] + "|" + SafeText(names[i]) + "|" + SafeText(authors[i]) + "|"
+                            + years[i] + "|" + sectionCodes[i] + "|"
+                            + values[i].ToString("F2", CultureInfo.InvariantCulture) + "|"
+                            + SafeText(conditions[i]) + "|" + (exhibited[i] ? "1" : "0"));
+                    }
                 }
-                writer.WriteLine("EXHIBITS;" + count);
-                for (int i = 0; i < count; i++)
-                {
-                    writer.WriteLine(ids[i] + "|" + SafeText(names[i]) + "|" + SafeText(authors[i]) + "|"
-                        + years[i] + "|" + sectionCodes[i] + "|"
-                        + values[i].ToString("F2", CultureInfo.InvariantCulture) + "|"
-                        + SafeText(conditions[i]) + "|" + (exhibited[i] ? "1" : "0"));
-                }
+                Console.WriteLine("Збережено експонатів: " + count + ", розділів: " + sectionCount + ".");
             }
-            Console.WriteLine("Збережено експонатів: " + count + ", розділів: " + sectionCount + ".");
+            catch (IOException)
+            {
+                Console.WriteLine("Не вдалося записати файл.");
+            }
         }
 
         static string SafeText(string text)
@@ -646,7 +653,99 @@ namespace Museum
 
         static void LoadFromFile()
         {
-            Console.WriteLine("Завантаження ще не реалізовано.");
+            if (!File.Exists(FileName))
+            {
+                Console.WriteLine("Файл " + FileName + " не знайдено.");
+                return;
+            }
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(FileName, Encoding.UTF8);
+            }
+            catch (IOException)
+            {
+                Console.WriteLine("Не вдалося прочитати файл.");
+                return;
+            }
+            try
+            {
+                int pos = 0;
+                int newNextId = ParseHeader(lines[pos++], "MUSEUM");
+                int newSectionCount = ParseHeader(lines[pos++], "SECTIONS");
+                if (newSectionCount < 1 || newSectionCount > SectionCapacity) throw new FormatException();
+
+                string[] newSectionNames = new string[SectionCapacity];
+                bool[] newSectionActive = new bool[SectionCapacity];
+                for (int s = 0; s < newSectionCount; s++)
+                {
+                    string[] parts = lines[pos++].Split('|');
+                    if (parts.Length != 2 || parts[0].Length == 0) throw new FormatException();
+                    newSectionNames[s] = parts[0];
+                    newSectionActive[s] = parts[1] == "1";
+                }
+
+                int newCount = ParseHeader(lines[pos++], "EXHIBITS");
+                if (newCount < 0 || newCount > Capacity) throw new FormatException();
+
+                string[][] rows = new string[newCount][];
+                for (int i = 0; i < newCount; i++)
+                {
+                    string[] parts = lines[pos++].Split('|');
+                    if (!IsValidRow(parts, newSectionCount)) throw new FormatException();
+                    rows[i] = parts;
+                }
+
+                sectionNames = newSectionNames;
+                sectionActive = newSectionActive;
+                sectionCount = newSectionCount;
+                for (int i = 0; i < newCount; i++)
+                {
+                    string[] p = rows[i];
+                    ids[i] = int.Parse(p[0], CultureInfo.InvariantCulture);
+                    names[i] = p[1];
+                    authors[i] = p[2];
+                    years[i] = int.Parse(p[3], CultureInfo.InvariantCulture);
+                    sectionCodes[i] = int.Parse(p[4], CultureInfo.InvariantCulture);
+                    values[i] = double.Parse(p[5], NumberStyles.Float, CultureInfo.InvariantCulture);
+                    conditions[i] = p[6];
+                    exhibited[i] = p[7] == "1";
+                }
+                count = newCount;
+                nextId = newNextId;
+                Console.WriteLine("Завантажено експонатів: " + count + ", розділів: " + sectionCount + ".");
+            }
+            catch (FormatException)
+            {
+                Console.WriteLine("Файл пошкоджено або має неправильний формат. Дані не змінено.");
+            }
+            catch (IndexOutOfRangeException)
+            {
+                Console.WriteLine("Файл пошкоджено або має неправильний формат. Дані не змінено.");
+            }
+        }
+
+        static int ParseHeader(string line, string tag)
+        {
+            string[] parts = line.Split(';');
+            if (parts.Length != 2 || parts[0] != tag) throw new FormatException();
+            return int.Parse(parts[1], CultureInfo.InvariantCulture);
+        }
+
+        static bool IsValidRow(string[] p, int sections)
+        {
+            if (p.Length != 8) return false;
+            int id;
+            int year;
+            int section;
+            double value;
+            if (!int.TryParse(p[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out id)) return false;
+            if (!int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out year)) return false;
+            if (!int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out section)) return false;
+            if (section < 1 || section > sections) return false;
+            if (!double.TryParse(p[5], NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return false;
+            if (value < 0) return false;
+            return (p[7] == "1" || p[7] == "0") && p[1].Length > 0;
         }
 
         static string ReadText(string prompt)

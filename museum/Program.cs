@@ -1442,6 +1442,25 @@ namespace Museum
                 Console.WriteLine($"Не вдалося записати файл: {e.Message}");
                 Console.WriteLine("Можливо, файл відкритий в Excel або іншій програмі.");
             }
+            static int ConditionIndex(string condition)
+            {
+                if (condition != null &&
+                    string.Equals(condition.Trim(), "потребує реставрації", StringComparison.OrdinalIgnoreCase))
+                {
+                    return 1;
+                }
+                return 0;
+            }
+
+            static double CalculateValue(double value, string condition)
+            {
+                if (condition != null &&
+                    string.Equals(condition.Trim(), "потребує реставрації", StringComparison.OrdinalIgnoreCase))
+                {
+                    return value * RestorationFactor;
+                }
+                return value;
+            }
         }
     }
 }

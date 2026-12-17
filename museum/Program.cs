@@ -92,12 +92,22 @@ namespace Museum
                 return;
             }
             CalcTotals();
-            Console.WriteLine("Розділ".PadRight(14) + "Експонатів".PadLeft(12));
-            Console.WriteLine(new string('-', 26));
+            Console.WriteLine("Розділ".PadRight(14) + "Експонатів".PadLeft(12) + "Вартість".PadLeft(16));
+            Console.WriteLine(new string('-', 42));
+            int totalCount = 0;
+            double totalValue = 0;
             for (int s = 0; s < SectionCount; s++)
             {
-                Console.WriteLine(sectionNames[s].PadRight(14) + sectionCounts[s].ToString().PadLeft(12));
+                Console.WriteLine(sectionNames[s].PadRight(14)
+                    + sectionCounts[s].ToString().PadLeft(12)
+                    + sectionValues[s].ToString("F2").PadLeft(16));
+                totalCount += sectionCounts[s];
+                totalValue += sectionValues[s];
             }
+            Console.WriteLine(new string('-', 42));
+            Console.WriteLine("Разом".PadRight(14)
+                + totalCount.ToString().PadLeft(12)
+                + totalValue.ToString("F2").PadLeft(16));
         }
 
         static double[,] BuildGrid()

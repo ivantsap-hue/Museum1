@@ -50,7 +50,7 @@ namespace Museum
                 else if (choice == "7") ShowTable();
                 else if (choice == "8") ShowGrid();
                 else if (choice == "9") ShowTotals();
-                else if (choice == "10") ShowSections();
+                else if (choice == "10") SectionMenu();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -84,6 +84,15 @@ namespace Museum
             sectionCount = start.Length;
         }
 
+        static void SectionMenu()
+        {
+            Console.WriteLine("Довідник розділів: 1 - список, 2 - додати розділ");
+            string choice = ReadText("Ваш вибір: ");
+            if (choice == "1") ShowSections();
+            else if (choice == "2") AddSection();
+            else Console.WriteLine("Невірний пункт меню.");
+        }
+
         static void ShowSections()
         {
             Console.WriteLine("Довідник розділів:");
@@ -91,6 +100,33 @@ namespace Museum
             {
                 Console.WriteLine((i + 1) + " - " + sectionNames[i]);
             }
+        }
+
+        static void AddSection()
+        {
+            if (sectionCount >= SectionCapacity)
+            {
+                Console.WriteLine("Довідник повний.");
+                return;
+            }
+            string name = ReadText("Назва нового розділу: ");
+            if (FindSectionByName(name) != -1)
+            {
+                Console.WriteLine("Такий розділ вже є.");
+                return;
+            }
+            sectionNames[sectionCount] = name;
+            sectionCount++;
+            Console.WriteLine("Розділ додано, код " + sectionCount + ".");
+        }
+
+        static int FindSectionByName(string name)
+        {
+            for (int i = 0; i < sectionCount; i++)
+            {
+                if (string.Equals(sectionNames[i], name, StringComparison.OrdinalIgnoreCase)) return i;
+            }
+            return -1;
         }
 
         static void CalcTotals()

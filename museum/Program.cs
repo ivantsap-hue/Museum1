@@ -36,6 +36,7 @@ namespace Museum
                 else if (choice == "3") SearchMenu();
                 else if (choice == "4") DeleteExhibit();
                 else if (choice == "5") SeedExhibits();
+                else if (choice == "6") ShowAbout();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -50,8 +51,17 @@ namespace Museum
             Console.WriteLine("3 - пошук експонатів");
             Console.WriteLine("4 - видалити експонат");
             Console.WriteLine("5 - додати тестові дані");
+            Console.WriteLine("6 - про програму");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
+        }
+
+        static void ShowAbout()
+        {
+            Console.WriteLine("=== ПРО ПРОГРАМУ ===");
+            Console.WriteLine("Назва: Музей (облік експонатів)");
+            Console.WriteLine("Версія: 1.0");
+            Console.WriteLine("Автор: Іван Цап");
         }
 
         static void AddExhibit()

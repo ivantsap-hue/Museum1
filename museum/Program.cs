@@ -9,12 +9,14 @@ namespace Museum
     {
         const int Capacity = 100;
         const int SectionCapacity = 20;
+        const int UserCapacity = 50;
         const int ConditionCount = 2;
         const int SampleCount = 8;
         const double RestorationFactor = 0.6;
         const int NameWidth = 22;
         const string FileName = "museum.txt";
 
+        // Експонати
         static int[] ids = new int[Capacity];
         static string[] names = new string[Capacity];
         static string[] authors = new string[Capacity];
@@ -24,6 +26,7 @@ namespace Museum
         static string[] conditions = new string[Capacity];
         static bool[] exhibited = new bool[Capacity];
 
+        // Розділи
         static string[] sectionNames = new string[SectionCapacity];
         static bool[] sectionActive = new bool[SectionCapacity];
         static int sectionCount = 0;
@@ -36,51 +39,339 @@ namespace Museum
         static int count = 0;
         static int nextId = 1;
 
+        // Користувачі (лабораторна №14)
+        static int[] userIds = new int[UserCapacity];
+        static string[] logins = new string[UserCapacity];
+        static int[] hashes = new int[UserCapacity];
+        static string[] fullNames = new string[UserCapacity];
+        static string[] roles = new string[UserCapacity];
+        static bool[] userActive = new bool[UserCapacity];
+        static int userCount = 0;
+        static int nextUserId = 1;
+        static int currentUserIndex = -1;
+
         static void Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
+            Console.InputEncoding = Encoding.UTF8;
+
             InitSections();
-            bool running = true;
-            while (running)
+            InitDefaultAdmin();
+
+            bool appRunning = true;
+            while (appRunning)
             {
-                ShowMenu();
-                string choice = Console.ReadLine();
-                if (choice == "1") AddExhibit();
-                else if (choice == "2") ShowAllExhibits();
-                else if (choice == "3") SearchMenu();
-                else if (choice == "4") DeleteExhibit();
-                else if (choice == "5") SeedExhibits();
-                else if (choice == "6") ShowAbout();
-                else if (choice == "7") ShowTable();
-                else if (choice == "8") ShowGrid();
-                else if (choice == "9") ShowTotals();
-                else if (choice == "10") SectionMenu();
-                else if (choice == "11") SaveToFile();
-                else if (choice == "12") LoadFromFile();
-                else if (choice == "0") running = false;
-                else Console.WriteLine("Невірний пункт меню.");
+                if (currentUserIndex == -1)
+                {
+                    appRunning = AuthMenu();
+                }
+                else
+                {
+                    ShowMenu();
+                    string choice = Console.ReadLine();
+                    HandleMenuChoice(choice);
+                    Console.WriteLine();
+                }
+            }
+        }
+
+        // === АВТОРИЗАЦІЯ ТА КОРИСТУВАЧІ ===
+
+        static void InitDefaultAdmin()
+        {
+            if (userCount == 0)
+            {
+                userIds[userCount] = nextUserId;
+                logins[userCount] = "admin";
+                hashes[userCount] = PasswordHash("admin123");
+                fullNames[userCount] = "Головний Адміністратор";
+                roles[userCount] = "адміністратор";
+                userActive[userCount] = true;
+                userCount++;
+                nextUserId++;
+                Console.WriteLine("Створено першого адміністратора (логін: admin, пароль: admin123).");
                 Console.WriteLine();
             }
         }
 
+        static bool AuthMenu()
+        {
+            Console.WriteLine("=== ВХІД У СИСТЕМУ «МУЗЕЙ» ===");
+            Console.WriteLine("1 - увійти");
+            Console.WriteLine("2 - зареєструватися");
+            Console.WriteLine("3 - дослід із кодами символів (ASCII / Unicode / UTF-8)");
+            Console.WriteLine("0 - вихід з програми");
+            Console.Write("Ваш вибір: ");
+            string choice = Console.ReadLine();
+            Console.WriteLine();
+
+            if (choice == "1")
+            {
+                int idx = Login();
+                if (idx != -1)
+                {
+                    currentUserIndex = idx;
+                    Console.WriteLine($"Вітаємо, {fullNames[currentUserIndex]} ({roles[currentUserIndex]})!\n");
+                }
+            }
+            else if (choice == "2")
+            {
+                Register();
+            }
+            else if (choice == "3")
+            {
+                RunEncodingExperiment();
+            }
+            else if (choice == "0")
+            {
+                return false;
+            }
+            else
+            {
+                Console.WriteLine("Невірний пункт меню.");
+            }
+            Console.WriteLine();
+            return true;
+        }
+
+        static bool Register()
+        {
+            if (userCount == UserCapacity)
+            {
+                Console.WriteLine("Більше користувачів додати не можна.");
+                return false;
+            }
+
+            string login = ReadText("Логін (3-20 символів): ", 3, 20);
+            for (int i = 0; i < userCount; i++)
+            {
+                if (logins[i].ToLower() == login.ToLower())
+                {
+                    Console.WriteLine("Такий логін уже зайнятий.");
+                    return false;
+                }
+            }
+
+            string password = ReadPassword("Пароль (мін. 4 символи): ");
+            if (password.Length < 4)
+            {
+                Console.WriteLine("Пароль закороткий.");
+                return false;
+            }
+
+            string fullName = ReadText("Прізвище та ім'я: ", 2, 40);
+
+            userIds[userCount] = nextUserId;
+            logins[userCount] = login;
+            hashes[userCount] = PasswordHash(password);
+            fullNames[userCount] = fullName;
+            roles[userCount] = "користувач"; // роль при реєстрації завжди користувач
+            userActive[userCount] = true;
+            userCount++;
+            nextUserId++;
+
+            Console.WriteLine($"Користувача {login} створено з роллю «користувач».");
+            return true;
+        }
+
+        static int Login()
+        {
+            string login = ReadText("Логін: ", 1, 20);
+            string password = ReadPassword("Пароль: ");
+            int hash = PasswordHash(password);
+
+            for (int i = 0; i < userCount; i++)
+            {
+                if (logins[i].ToLower() == login.ToLower()
+                    && hashes[i] == hash
+                    && userActive[i])
+                {
+                    return i;
+                }
+            }
+
+            Console.WriteLine("Неправильний логін або пароль.");
+            return -1;
+        }
+
+        static void ChangePassword()
+        {
+            if (currentUserIndex == -1)
+            {
+                Console.WriteLine("Спочатку увійдіть у систему.");
+                return;
+            }
+
+            string currentPass = ReadPassword("Поточний пароль: ");
+            if (PasswordHash(currentPass) != hashes[currentUserIndex])
+            {
+                Console.WriteLine("Неправильний поточний пароль.");
+                return;
+            }
+
+            string newPass1 = ReadPassword("Новий пароль (мін. 4 символи): ");
+            if (newPass1.Length < 4)
+            {
+                Console.WriteLine("Пароль закороткий.");
+                return;
+            }
+
+            string newPass2 = ReadPassword("Повторіть новий пароль: ");
+            if (newPass1 != newPass2)
+            {
+                Console.WriteLine("Паролі не збігаються.");
+                return;
+            }
+
+            hashes[currentUserIndex] = PasswordHash(newPass1);
+            Console.WriteLine("Пароль успішно змінено.");
+        }
+
+        static int PasswordHash(string password)
+        {
+            int hash = 7;
+            for (int i = 0; i < password.Length; i++)
+            {
+                hash = hash * 31 + (int)password[i];
+            }
+            return hash;
+        }
+
+        static string ReadPassword(string prompt)
+        {
+            Console.Write(prompt);
+            string password = "";
+            while (true)
+            {
+                ConsoleKeyInfo key = Console.ReadKey(true);
+                if (key.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    return password;
+                }
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (password.Length > 0)
+                    {
+                        password = password.Substring(0, password.Length - 1);
+                        Console.Write("\b \b");
+                    }
+                    continue;
+                }
+                password += key.KeyChar;
+                Console.Write("*");
+            }
+        }
+
+        static bool IsAdmin()
+        {
+            return currentUserIndex != -1 && roles[currentUserIndex] == "адміністратор";
+        }
+
+        static bool RequireAdmin()
+        {
+            if (!IsAdmin())
+            {
+                Console.WriteLine("Доступ заборонено. Ця дія доступна лише адміністратору.");
+                return false;
+            }
+            return true;
+        }
+
+        // === ДОСЛІД ІЗ КОДАМИ СИМВОЛІВ ===
+
+        static void RunEncodingExperiment()
+        {
+            Console.WriteLine("=== ДОСЛІД З КОДАМИ СИМВОЛІВ ===");
+            string text = ReadText("Введіть рядок для аналізу: ");
+            Console.WriteLine("Символ".PadRight(10) + "Код Unicode".PadLeft(14) + "Байтів UTF-8".PadLeft(15));
+            Console.WriteLine(new string('-', 39));
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                string symbol;
+                int codePoint;
+                if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                {
+                    symbol = text.Substring(i, 2);
+                    codePoint = char.ConvertToUtf32(text[i], text[i + 1]);
+                    i++;
+                }
+                else
+                {
+                    symbol = text[i].ToString();
+                    codePoint = (int)text[i];
+                }
+
+                int bytes = Encoding.UTF8.GetByteCount(symbol);
+                string display = symbol == " " ? "' ' (пробіл)" : symbol;
+                Console.WriteLine(display.PadRight(12)
+                    + codePoint.ToString().PadLeft(12)
+                    + bytes.ToString().PadLeft(15));
+            }
+
+            Console.WriteLine(new string('-', 39));
+            Console.WriteLine("Довжина в char (text.Length): " + text.Length);
+            Console.WriteLine("Розмір у байтах (UTF-8): " + Encoding.UTF8.GetByteCount(text));
+        }
+
+        // === ГОЛОВНЕ МЕНЮ ===
+
         static void ShowMenu()
         {
-            Console.WriteLine("=== МУЗЕЙ ===");
-            Console.WriteLine("1 - додати експонат");
+            Console.WriteLine($"=== МУЗЕЙ ({logins[currentUserIndex]} | {roles[currentUserIndex]}) ===");
+            if (IsAdmin())
+            {
+                Console.WriteLine("1 - додати експонат");
+            }
             Console.WriteLine("2 - показати всі експонати");
             Console.WriteLine("3 - пошук експонатів");
-            Console.WriteLine("4 - видалити експонат");
-            Console.WriteLine("5 - додати тестові дані");
+            if (IsAdmin())
+            {
+                Console.WriteLine("4 - видалити експонат");
+                Console.WriteLine("5 - додати тестові дані");
+            }
             Console.WriteLine("6 - про програму");
             Console.WriteLine("7 - таблиця експонатів");
             Console.WriteLine("8 - таблиця за розділами і станом");
             Console.WriteLine("9 - підсумки за розділами");
-            Console.WriteLine("10 - довідник розділів");
-            Console.WriteLine("11 - зберегти у файл");
-            Console.WriteLine("12 - завантажити з файлу");
-            Console.WriteLine("0 - вихід");
+            if (IsAdmin())
+            {
+                Console.WriteLine("10 - довідник розділів");
+                Console.WriteLine("11 - зберегти у файл");
+                Console.WriteLine("12 - завантажити з файлу");
+            }
+            Console.WriteLine("13 - змінити пароль");
+            Console.WriteLine("14 - дослід із кодами символів");
+            Console.WriteLine("0 - вийти з облікового запису");
             Console.Write("Ваш вибір: ");
         }
+
+        static void HandleMenuChoice(string choice)
+        {
+            if (choice == "1") AddExhibit();
+            else if (choice == "2") ShowAllExhibits();
+            else if (choice == "3") SearchMenu();
+            else if (choice == "4") DeleteExhibit();
+            else if (choice == "5") SeedExhibits();
+            else if (choice == "6") ShowAbout();
+            else if (choice == "7") ShowTable();
+            else if (choice == "8") ShowGrid();
+            else if (choice == "9") ShowTotals();
+            else if (choice == "10") SectionMenu();
+            else if (choice == "11") SaveToFile();
+            else if (choice == "12") LoadFromFile();
+            else if (choice == "13") ChangePassword();
+            else if (choice == "14") RunEncodingExperiment();
+            else if (choice == "0")
+            {
+                Console.WriteLine($"Користувач {logins[currentUserIndex]} вийшов із системи.");
+                currentUserIndex = -1;
+            }
+            else Console.WriteLine("Невірний пункт меню.");
+        }
+
+        // === РОЗДІЛИ ===
 
         static void InitSections()
         {
@@ -95,6 +386,8 @@ namespace Museum
 
         static void SectionMenu()
         {
+            if (!RequireAdmin()) return;
+
             Console.WriteLine("Довідник розділів: 1 - список, 2 - додати розділ, 3 - увімкнути або вимкнути, 0 - назад");
             string choice = ReadText("Ваш вибір: ");
             if (choice == "1") ShowSections();
@@ -116,6 +409,8 @@ namespace Museum
 
         static void AddSection()
         {
+            if (!RequireAdmin()) return;
+
             if (sectionCount >= SectionCapacity)
             {
                 Console.WriteLine("Довідник повний.");
@@ -144,6 +439,8 @@ namespace Museum
 
         static void ToggleSection()
         {
+            if (!RequireAdmin()) return;
+
             ShowSections();
             int code = ReadInt("Код розділу: ", 1, sectionCount);
             int s = code - 1;
@@ -173,6 +470,8 @@ namespace Museum
             }
             return n;
         }
+
+        // === ПІДСУМКИ ТА ТАБЛИЦІ ===
 
         static void CalcTotals()
         {
@@ -343,8 +642,12 @@ namespace Museum
             return sum;
         }
 
+        // === ОПЕРАЦІЇ З ЕКСПОНАТАМИ ===
+
         static void AddExhibit()
         {
+            if (!RequireAdmin()) return;
+
             if (count >= Capacity)
             {
                 Console.WriteLine("Сховище повне.");
@@ -524,6 +827,8 @@ namespace Museum
 
         static void DeleteExhibit()
         {
+            if (!RequireAdmin()) return;
+
             if (count == 0)
             {
                 Console.WriteLine("Експонатів немає.");
@@ -573,6 +878,8 @@ namespace Museum
 
         static void SeedExhibits()
         {
+            if (!RequireAdmin()) return;
+
             if (count > 0)
             {
                 bool sure = ReadYesNo("Музей не порожній. Додати тестові дані все одно? (y/n): ");
@@ -607,6 +914,7 @@ namespace Museum
             Console.WriteLine("Місткість: " + Capacity + " експонатів");
             Console.WriteLine("Зараз експонатів: " + count);
             Console.WriteLine("Розділів експозиції: " + sectionCount);
+            Console.WriteLine("Зареєстрованих користувачів: " + userCount);
             Console.WriteLine("Сумарна оцінна вартість: " + TotalValue().ToString("F2"));
             Pause();
         }
@@ -617,8 +925,12 @@ namespace Museum
             Console.ReadLine();
         }
 
+        // === ФАЙЛИ ===
+
         static void SaveToFile()
         {
+            if (!RequireAdmin()) return;
+
             try
             {
                 using (StreamWriter writer = new StreamWriter(FileName, false, Encoding.UTF8))
@@ -653,6 +965,8 @@ namespace Museum
 
         static void LoadFromFile()
         {
+            if (!RequireAdmin()) return;
+
             if (!File.Exists(FileName))
             {
                 Console.WriteLine("Файл " + FileName + " не знайдено.");
@@ -748,6 +1062,8 @@ namespace Museum
             return (p[7] == "1" || p[7] == "0") && p[1].Length > 0;
         }
 
+        // === ДОПОМІЖНІ МЕТОДИ ВВЕДЕННЯ ===
+
         static string ReadText(string prompt)
         {
             while (true)
@@ -756,6 +1072,16 @@ namespace Museum
                 string text = Console.ReadLine();
                 if (!string.IsNullOrWhiteSpace(text)) return text.Trim();
                 Console.WriteLine("Поле не може бути порожнім.");
+            }
+        }
+
+        static string ReadText(string prompt, int minLength, int maxLength)
+        {
+            while (true)
+            {
+                string text = ReadText(prompt);
+                if (text.Length >= minLength && text.Length <= maxLength) return text;
+                Console.WriteLine($"Введіть від {minLength} до {maxLength} символів.");
             }
         }
 

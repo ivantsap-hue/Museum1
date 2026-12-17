@@ -1045,8 +1045,13 @@ namespace Museum
                     conditions[i] = p[6];
                     exhibited[i] = p[7] == "1";
                 }
+                int maxId = 0;
+                for (int i = 0; i < newCount; i++)
+                {
+                    if (ids[i] > maxId) maxId = ids[i];
+                }
                 count = newCount;
-                nextId = newNextId;
+                nextId = newNextId > maxId ? newNextId : maxId + 1;
                 Console.WriteLine("Завантажено експонатів: " + count + ", розділів: " + sectionCount + ".");
             }
             catch (FormatException)

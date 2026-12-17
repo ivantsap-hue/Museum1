@@ -33,6 +33,7 @@ namespace Museum
                 if (choice == "1") AddExhibit();
                 else if (choice == "2") ShowAllExhibits();
                 else if (choice == "3") SearchMenu();
+                else if (choice == "4") DeleteExhibit();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -45,6 +46,7 @@ namespace Museum
             Console.WriteLine("1 - додати експонат");
             Console.WriteLine("2 - показати всі експонати");
             Console.WriteLine("3 - пошук експонатів");
+            Console.WriteLine("4 - видалити експонат");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -212,6 +214,28 @@ namespace Museum
             Console.WriteLine(ids[i] + "  " + names[i] + " | " + authors[i] + " | " + years[i]
                 + " | " + sectionNames[sectionCodes[i] - 1] + " | " + values[i].ToString("F2")
                 + " | " + conditions[i] + " | " + shown);
+        }
+
+        static int FindIndexById(int id)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] == id) return i;
+            }
+            return -1;
+        }
+
+        static void DeleteExhibit()
+        {
+            int id = ReadInt("Введіть інвентарний номер: ", 1, 1000000);
+            int index = FindIndexById(id);
+            if (index == -1)
+            {
+                Console.WriteLine("Експонат з таким номером не знайдено.");
+                return;
+            }
+            Console.WriteLine("Знайдено:");
+            PrintExhibit(index);
         }
 
         static string ReadText(string prompt)

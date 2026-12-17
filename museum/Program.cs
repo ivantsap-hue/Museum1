@@ -7,6 +7,7 @@ namespace Museum
     {
         const int Capacity = 100;
         const int SectionCount = 5;
+        const int SampleCount = 8;
 
         static int[] ids = new int[Capacity];
         static string[] names = new string[Capacity];
@@ -229,6 +230,11 @@ namespace Museum
 
         static void DeleteExhibit()
         {
+            if (count == 0)
+            {
+                Console.WriteLine("Експонатів немає.");
+                return;
+            }
             int id = ReadInt("Введіть інвентарний номер: ", 1, 1000000);
             int index = FindIndexById(id);
             if (index == -1)
@@ -244,7 +250,7 @@ namespace Museum
                 return;
             }
             RemoveAt(index);
-            Console.WriteLine("Експонат видалено.");
+            Console.WriteLine("Експонат видалено. Залишилось експонатів: " + count + ".");
         }
 
         static void RemoveAt(int index)
@@ -261,16 +267,28 @@ namespace Museum
                 exhibited[i] = exhibited[i + 1];
             }
             count--;
+            ids[count] = 0;
+            names[count] = null;
+            authors[count] = null;
+            years[count] = 0;
+            sectionCodes[count] = 0;
+            values[count] = 0;
+            conditions[count] = null;
+            exhibited[count] = false;
         }
 
         static void SeedExhibits()
         {
             if (count > 0)
             {
-                Console.WriteLine("Музей не порожній. Тестові дані не додано.");
-                return;
+                bool sure = ReadYesNo("Музей не порожній. Додати тестові дані все одно? (y/n): ");
+                if (!sure)
+                {
+                    Console.WriteLine("Додавання скасовано.");
+                    return;
+                }
             }
-            if (count + 8 > Capacity)
+            if (count + SampleCount > Capacity)
             {
                 Console.WriteLine("Немає місця для тестових даних.");
                 return;
@@ -283,7 +301,7 @@ namespace Museum
             StoreExhibit("Натюрморт з грушами", "Олена Коваль", 2005, 1, 3300.00, "добрий", true);
             StoreExhibit("Мідний шолом", "невідомий майстер", 1700, 3, 2900.00, "добрий", false);
             StoreExhibit("Мармурова голова", "Андрій Гайдук", 1975, 2, 9800.00, "добрий", true);
-            Console.WriteLine("Додано тестових експонатів: 8.");
+            Console.WriteLine("Додано тестових експонатів: " + SampleCount + ".");
         }
 
         static string ReadText(string prompt)

@@ -11,6 +11,7 @@ namespace Museum
         const int SampleCount = 8;
         const double RestorationFactor = 0.6;
         const int NameWidth = 22;
+        const string FileName = "museum.txt";
 
         static int[] ids = new int[Capacity];
         static string[] names = new string[Capacity];
@@ -52,6 +53,8 @@ namespace Museum
                 else if (choice == "8") ShowGrid();
                 else if (choice == "9") ShowTotals();
                 else if (choice == "10") SectionMenu();
+                else if (choice == "11") SaveToFile();
+                else if (choice == "12") LoadFromFile();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -71,6 +74,8 @@ namespace Museum
             Console.WriteLine("8 - таблиця за розділами і станом");
             Console.WriteLine("9 - підсумки за розділами");
             Console.WriteLine("10 - довідник розділів");
+            Console.WriteLine("11 - зберегти у файл");
+            Console.WriteLine("12 - завантажити з файлу");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -608,6 +613,16 @@ namespace Museum
         {
             Console.WriteLine("Натисніть Enter, щоб повернутися до меню.");
             Console.ReadLine();
+        }
+
+        static void SaveToFile()
+        {
+            Console.WriteLine("Збереження ще не реалізовано.");
+        }
+
+        static void LoadFromFile()
+        {
+            Console.WriteLine("Завантаження ще не реалізовано.");
         }
 
         static string ReadText(string prompt)

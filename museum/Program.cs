@@ -1206,6 +1206,18 @@ namespace Museum
         {
             if (!RequireAdmin()) return;
 
+            Console.WriteLine("Оберіть режим імпорту:");
+            Console.WriteLine("1 - додати прочитане до наявних експонатів");
+            Console.WriteLine("2 - замінити всі наявні експонати");
+            Console.WriteLine("0 - скасувати");
+            string mode = ReadText("Ваш вибір: ");
+            if (mode == "0") return;
+            if (mode != "1" && mode != "2")
+            {
+                Console.WriteLine("Невірний вибір.");
+                return;
+            }
+
             Console.Write($"Ім'я файлу (Enter для '{CsvFileName}'): ");
             string inputPath = Console.ReadLine();
             string path = string.IsNullOrWhiteSpace(inputPath) ? CsvFileName : inputPath.Trim();
@@ -1243,33 +1255,99 @@ namespace Museum
                 return;
             }
 
+            if (mode == "2")
+            {
+                count = 0;
+                nextId = 1;
+            }
+
             int startIndex = 0;
             string[] firstParts = SplitCsvLine(lines[0], CsvSeparator);
             int dummyId;
             if (firstParts.Length > 0 && !int.TryParse(firstParts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out dummyId))
             {
-                startIndex = 1; // пропуск заголовка
+                startIndex = 1;
             }
 
+            int readRows = 0;
             int acceptedRows = 0;
+            int rejectedRows = 0;
+            int overflowRows = 0;
+
+            string[] rejectReasons = new string[lines.Length];
+            int rejectCount = 0;
+
             for (int i = startIndex; i < lines.Length; i++)
             {
-                if (string.IsNullOrWhiteSpace(lines[i])) continue;
-                if (count >= Capacity) break;
+                int lineNumber = i + 1;
+                string line = lines[i];
+                if (string.IsNullOrWhiteSpace(line)) continue;
 
-                string[] parts = SplitCsvLine(lines[i], CsvSeparator);
-                if (parts.Length != 8) continue;
+                readRows++;
 
-                int id, year, sectionCode;
-                double value;
-                if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out id) || id < 1) continue;
+                if (count >= Capacity)
+                {
+                    overflowRows++;
+                    rejectedRows++;
+                    if (rejectCount < rejectReasons.Length)
+                    {
+                        rejectReasons[rejectCount++] = $"рядок {lineNumber}: переповнення сховища (максимум {Capacity})";
+                    }
+                    continue;
+                }
+
+                string[] parts = SplitCsvLine(line, CsvSeparator);
+                if (parts.Length != 8)
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: полів {parts.Length} замість 8";
+                    continue;
+                }
+
+                int id;
+                if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out id) || id < 1)
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: «{parts[0]}» не є додатним числом (номер)";
+                    continue;
+                }
+
                 string name = parts[1].Trim();
-                if (name.Length == 0) continue;
+                if (name.Length == 0)
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: порожня назва експоната";
+                    continue;
+                }
+
                 string author = parts[2].Trim();
                 if (author.Length == 0) author = "невідомий";
-                if (!int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out year) || year < 1 || year > 2026) continue;
-                if (!int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out sectionCode) || sectionCode < 1 || sectionCode > sectionCount) continue;
-                if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out value) || value < 0) continue;
+
+                int year;
+                if (!int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out year) || year < 1 || year > 2026)
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: некоректний рік «{parts[3]}»";
+                    continue;
+                }
+
+                int sectionCode;
+                if (!int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out sectionCode)
+                    || sectionCode < 1 || sectionCode > sectionCount)
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: неіснуючий код розділу «{parts[4]}»";
+                    continue;
+                }
+
+                double value;
+                if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out value) || value < 0)
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: некоректна вартість «{parts[5]}»";
+                    continue;
+                }
+
                 string condition = parts[6].Trim();
                 if (condition.Length == 0) condition = "добрий";
 
@@ -1277,7 +1355,12 @@ namespace Museum
                 bool isExhibited;
                 if (shownRaw == "1" || shownRaw == "так" || shownRaw == "true") isExhibited = true;
                 else if (shownRaw == "0" || shownRaw == "ні" || shownRaw == "false") isExhibited = false;
-                else continue;
+                else
+                {
+                    rejectedRows++;
+                    rejectReasons[rejectCount++] = $"рядок {lineNumber}: некоректна ознака «виставлений» ({parts[7]})";
+                    continue;
+                }
 
                 ids[count] = id;
                 names[count] = name;
@@ -1292,7 +1375,19 @@ namespace Museum
                 acceptedRows++;
             }
 
-            Console.WriteLine($"Імпортовано записів: {acceptedRows}");
+            Console.WriteLine();
+            Console.WriteLine("=== ЗВІТ ПРО ІМПОРТ CSV ===");
+            Console.WriteLine($"Прочитано рядків: {readRows}");
+            Console.WriteLine($"Прийнято: {acceptedRows}");
+            Console.WriteLine($"Відкинуто: {rejectedRows}");
+            if (overflowRows > 0)
+            {
+                Console.WriteLine($"Лишилося поза межами сховища через переповнення: {overflowRows}");
+            }
+            for (int r = 0; r < rejectCount; r++)
+            {
+                Console.WriteLine("  " + rejectReasons[r]);
+            }
         }
 
         static string EscapeCsv(string value)

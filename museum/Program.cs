@@ -84,6 +84,16 @@ namespace Museum
             }
         }
 
+        static int MostValuableSection()
+        {
+            int best = 0;
+            for (int s = 1; s < SectionCount; s++)
+            {
+                if (sectionValues[s] > sectionValues[best]) best = s;
+            }
+            return best;
+        }
+
         static void ShowTotals()
         {
             if (count == 0)
@@ -92,22 +102,36 @@ namespace Museum
                 return;
             }
             CalcTotals();
-            Console.WriteLine("Розділ".PadRight(14) + "Експонатів".PadLeft(12) + "Вартість".PadLeft(16));
-            Console.WriteLine(new string('-', 42));
+            double totalValue = TotalValue();
+            Console.WriteLine("Розділ".PadRight(14) + "Експонатів".PadLeft(12)
+                + "Вартість".PadLeft(14) + "Частка".PadLeft(10));
+            Console.WriteLine(new string('-', 50));
             int totalCount = 0;
-            double totalValue = 0;
             for (int s = 0; s < SectionCount; s++)
             {
+                double share = totalValue > 0 ? sectionValues[s] / totalValue * 100 : 0;
                 Console.WriteLine(sectionNames[s].PadRight(14)
                     + sectionCounts[s].ToString().PadLeft(12)
-                    + sectionValues[s].ToString("F2").PadLeft(16));
+                    + sectionValues[s].ToString("F2").PadLeft(14)
+                    + (share.ToString("F1") + "%").PadLeft(10));
                 totalCount += sectionCounts[s];
-                totalValue += sectionValues[s];
             }
-            Console.WriteLine(new string('-', 42));
+            Console.WriteLine(new string('-', 50));
             Console.WriteLine("Разом".PadRight(14)
                 + totalCount.ToString().PadLeft(12)
-                + totalValue.ToString("F2").PadLeft(16));
+                + totalValue.ToString("F2").PadLeft(14)
+                + "100.0%".PadLeft(10));
+            Console.WriteLine("Найдорожчий розділ: " + sectionNames[MostValuableSection()] + ".");
+        }
+
+        static double TotalValue()
+        {
+            double sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+            return sum;
         }
 
         static double[,] BuildGrid()
@@ -475,16 +499,6 @@ namespace Museum
             Console.WriteLine("Розділів експозиції: " + SectionCount);
             Console.WriteLine("Сумарна оцінна вартість: " + TotalValue().ToString("F2"));
             Pause();
-        }
-
-        static double TotalValue()
-        {
-            double sum = 0;
-            for (int i = 0; i < count; i++)
-            {
-                sum += values[i];
-            }
-            return sum;
         }
 
         static void Pause()

@@ -9,6 +9,7 @@ namespace Museum
         const int SectionCount = 5;
         const int SampleCount = 8;
         const double RestorationFactor = 0.6;
+        const int NameWidth = 22;
 
         static int[] ids = new int[Capacity];
         static string[] names = new string[Capacity];
@@ -66,23 +67,42 @@ namespace Museum
                 Console.WriteLine("Експонатів немає.");
                 return;
             }
-            Console.WriteLine("No  Назва                  Розділ        Вартість   З урах. стану");
-            Console.WriteLine(new string('-', 68));
+            Console.WriteLine("No  " + "Назва".PadRight(NameWidth) + "Розділ".PadRight(14)
+                + "Вартість".PadLeft(10) + "  " + "З урах. стану".PadLeft(14));
+            Console.WriteLine(new string('-', 4 + NameWidth + 14 + 10 + 2 + 14));
             for (int i = 0; i < count; i++)
             {
                 string section = sectionNames[sectionCodes[i] - 1];
                 Console.WriteLine(ids[i].ToString().PadRight(4)
-                    + names[i].PadRight(22)
+                    + FitText(names[i], NameWidth)
                     + section.PadRight(14)
                     + values[i].ToString("F2").PadLeft(10)
-                    + "  " + CalculateValue(values[i], conditions[i]).ToString("F2").PadLeft(10));
+                    + "  " + CalculateValue(values[i], conditions[i]).ToString("F2").PadLeft(14));
             }
+            Console.WriteLine(new string('-', 4 + NameWidth + 14 + 10 + 2 + 14));
+            Console.WriteLine("Разом з урахуванням стану: " + TotalCalculatedValue().ToString("F2"));
+        }
+
+        static string FitText(string text, int width)
+        {
+            if (text.Length <= width) return text.PadRight(width);
+            return text.Substring(0, width - 1) + "…";
         }
 
         static double CalculateValue(double value, string condition)
         {
             if (condition == "потребує реставрації") return value * RestorationFactor;
             return value;
+        }
+
+        static double TotalCalculatedValue()
+        {
+            double sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += CalculateValue(values[i], conditions[i]);
+            }
+            return sum;
         }
 
         static void AddExhibit()

@@ -1134,11 +1134,165 @@ namespace Museum
 
             Console.WriteLine("=== CSV (обмін з Excel) ===");
             Console.WriteLine("1 - експортувати експонати у CSV");
+            Console.WriteLine("2 - імпортувати експонати з CSV");
             Console.WriteLine("0 - назад");
             string choice = ReadText("Ваш вибір: ");
             if (choice == "1") ExportCsv();
+            else if (choice == "2") ImportCsv();
             else if (choice == "0") return;
             else Console.WriteLine("Невірний пункт меню.");
+        }
+        static string[] SplitCsvLine(string line, string separator)
+        {
+            string[] temp = new string[32];
+            int fieldCount = 0;
+            StringBuilder current = new StringBuilder();
+            bool inQuotes = false;
+            char sepChar = separator[0];
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (inQuotes)
+                {
+                    if (c == '"')
+                    {
+                        if (i + 1 < line.Length && line[i + 1] == '"')
+                        {
+                            current.Append('"');
+                            i++;
+                        }
+                        else
+                        {
+                            inQuotes = false;
+                        }
+                    }
+                    else
+                    {
+                        current.Append(c);
+                    }
+                }
+                else
+                {
+                    if (c == '"')
+                    {
+                        inQuotes = true;
+                    }
+                    else if (c == sepChar)
+                    {
+                        if (fieldCount < temp.Length) temp[fieldCount] = current.ToString();
+                        fieldCount++;
+                        current.Clear();
+                    }
+                    else
+                    {
+                        current.Append(c);
+                    }
+                }
+            }
+
+            if (fieldCount < temp.Length) temp[fieldCount] = current.ToString();
+            fieldCount++;
+
+            if (fieldCount > temp.Length) fieldCount = temp.Length;
+            string[] result = new string[fieldCount];
+            for (int i = 0; i < fieldCount; i++)
+            {
+                result[i] = temp[i];
+            }
+            return result;
+        }
+        static void ImportCsv()
+        {
+            if (!RequireAdmin()) return;
+
+            Console.Write($"Ім'я файлу (Enter для '{CsvFileName}'): ");
+            string inputPath = Console.ReadLine();
+            string path = string.IsNullOrWhiteSpace(inputPath) ? CsvFileName : inputPath.Trim();
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (FileNotFoundException)
+            {
+                Console.WriteLine($"Файл «{path}» не знайдено.");
+                return;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Вказану папку не знайдено.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Немає прав на читання цього файлу.");
+                return;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel або іншій програмі.");
+                return;
+            }
+
+            if (lines.Length == 0)
+            {
+                Console.WriteLine("Файл порожній.");
+                return;
+            }
+
+            int startIndex = 0;
+            string[] firstParts = SplitCsvLine(lines[0], CsvSeparator);
+            int dummyId;
+            if (firstParts.Length > 0 && !int.TryParse(firstParts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out dummyId))
+            {
+                startIndex = 1; // пропуск заголовка
+            }
+
+            int acceptedRows = 0;
+            for (int i = startIndex; i < lines.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                if (count >= Capacity) break;
+
+                string[] parts = SplitCsvLine(lines[i], CsvSeparator);
+                if (parts.Length != 8) continue;
+
+                int id, year, sectionCode;
+                double value;
+                if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out id) || id < 1) continue;
+                string name = parts[1].Trim();
+                if (name.Length == 0) continue;
+                string author = parts[2].Trim();
+                if (author.Length == 0) author = "невідомий";
+                if (!int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out year) || year < 1 || year > 2026) continue;
+                if (!int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out sectionCode) || sectionCode < 1 || sectionCode > sectionCount) continue;
+                if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out value) || value < 0) continue;
+                string condition = parts[6].Trim();
+                if (condition.Length == 0) condition = "добрий";
+
+                string shownRaw = parts[7].Trim().ToLower();
+                bool isExhibited;
+                if (shownRaw == "1" || shownRaw == "так" || shownRaw == "true") isExhibited = true;
+                else if (shownRaw == "0" || shownRaw == "ні" || shownRaw == "false") isExhibited = false;
+                else continue;
+
+                ids[count] = id;
+                names[count] = name;
+                authors[count] = author;
+                years[count] = year;
+                sectionCodes[count] = sectionCode;
+                values[count] = value;
+                conditions[count] = condition;
+                exhibited[count] = isExhibited;
+                count++;
+                if (id >= nextId) nextId = id + 1;
+                acceptedRows++;
+            }
+
+            Console.WriteLine($"Імпортовано записів: {acceptedRows}");
         }
 
         static string EscapeCsv(string value)

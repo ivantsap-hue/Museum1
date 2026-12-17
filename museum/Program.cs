@@ -37,6 +37,7 @@ namespace Museum
                 else if (choice == "4") DeleteExhibit();
                 else if (choice == "5") SeedExhibits();
                 else if (choice == "6") ShowAbout();
+                else if (choice == "7") ShowTable();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -52,37 +53,28 @@ namespace Museum
             Console.WriteLine("4 - видалити експонат");
             Console.WriteLine("5 - додати тестові дані");
             Console.WriteLine("6 - про програму");
+            Console.WriteLine("7 - таблиця експонатів");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
 
-        static void ShowAbout()
+        static void ShowTable()
         {
-            Console.WriteLine("=== ПРО ПРОГРАМУ ===");
-            Console.WriteLine("Назва: Музей (облік експонатів)");
-            Console.WriteLine("Версія: 1.0");
-            Console.WriteLine("Автор: Іван Цап");
-            Console.WriteLine("Місткість: " + Capacity + " експонатів");
-            Console.WriteLine("Зараз експонатів: " + count);
-            Console.WriteLine("Розділів експозиції: " + SectionCount);
-            Console.WriteLine("Сумарна оцінна вартість: " + TotalValue().ToString("F2"));
-            Pause();
-        }
-
-        static double TotalValue()
-        {
-            double sum = 0;
+            if (count == 0)
+            {
+                Console.WriteLine("Експонатів немає.");
+                return;
+            }
+            Console.WriteLine("No  Назва                  Розділ        Вартість");
+            Console.WriteLine(new string('-', 55));
             for (int i = 0; i < count; i++)
             {
-                sum += values[i];
+                string section = sectionNames[sectionCodes[i] - 1];
+                Console.WriteLine(ids[i].ToString().PadRight(4)
+                    + names[i].PadRight(22)
+                    + section.PadRight(14)
+                    + values[i].ToString("F2").PadLeft(10));
             }
-            return sum;
-        }
-
-        static void Pause()
-        {
-            Console.WriteLine("Натисніть Enter, щоб повернутися до меню.");
-            Console.ReadLine();
         }
 
         static void AddExhibit()
@@ -333,6 +325,35 @@ namespace Museum
             StoreExhibit("Мідний шолом", "невідомий майстер", 1700, 3, 2900.00, "добрий", false);
             StoreExhibit("Мармурова голова", "Андрій Гайдук", 1975, 2, 9800.00, "добрий", true);
             Console.WriteLine("Додано тестових експонатів: " + SampleCount + ".");
+        }
+
+        static void ShowAbout()
+        {
+            Console.WriteLine("=== ПРО ПРОГРАМУ ===");
+            Console.WriteLine("Назва: Музей (облік експонатів)");
+            Console.WriteLine("Версія: 1.0");
+            Console.WriteLine("Автор: Іван Цап");
+            Console.WriteLine("Місткість: " + Capacity + " експонатів");
+            Console.WriteLine("Зараз експонатів: " + count);
+            Console.WriteLine("Розділів експозиції: " + SectionCount);
+            Console.WriteLine("Сумарна оцінна вартість: " + TotalValue().ToString("F2"));
+            Pause();
+        }
+
+        static double TotalValue()
+        {
+            double sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+            return sum;
+        }
+
+        static void Pause()
+        {
+            Console.WriteLine("Натисніть Enter, щоб повернутися до меню.");
+            Console.ReadLine();
         }
 
         static string ReadText(string prompt)

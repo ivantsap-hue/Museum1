@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Globalization;
+using System.IO;
 using System.Text;
 
 namespace Museum
@@ -617,7 +619,29 @@ namespace Museum
 
         static void SaveToFile()
         {
-            Console.WriteLine("Збереження ще не реалізовано.");
+            using (StreamWriter writer = new StreamWriter(FileName, false, Encoding.UTF8))
+            {
+                writer.WriteLine("MUSEUM;" + nextId);
+                writer.WriteLine("SECTIONS;" + sectionCount);
+                for (int s = 0; s < sectionCount; s++)
+                {
+                    writer.WriteLine(SafeText(sectionNames[s]) + "|" + (sectionActive[s] ? "1" : "0"));
+                }
+                writer.WriteLine("EXHIBITS;" + count);
+                for (int i = 0; i < count; i++)
+                {
+                    writer.WriteLine(ids[i] + "|" + SafeText(names[i]) + "|" + SafeText(authors[i]) + "|"
+                        + years[i] + "|" + sectionCodes[i] + "|"
+                        + values[i].ToString("F2", CultureInfo.InvariantCulture) + "|"
+                        + SafeText(conditions[i]) + "|" + (exhibited[i] ? "1" : "0"));
+                }
+            }
+            Console.WriteLine("Збережено експонатів: " + count + ", розділів: " + sectionCount + ".");
+        }
+
+        static string SafeText(string text)
+        {
+            return text.Replace("|", "/");
         }
 
         static void LoadFromFile()

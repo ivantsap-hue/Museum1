@@ -109,12 +109,13 @@ namespace Museum
 
         static void SearchMenu()
         {
-            Console.WriteLine("Пошук: 1 - за назвою, 2 - за автором, 3 - за розділом, 4 - за роком");
+            Console.WriteLine("Пошук: 1 - назва, 2 - автор, 3 - розділ, 4 - рік, 5 - усі поля");
             string choice = ReadText("Ваш вибір: ");
             if (choice == "1") SearchByName();
             else if (choice == "2") SearchByAuthor();
             else if (choice == "3") SearchBySection();
             else if (choice == "4") SearchByYear();
+            else if (choice == "5") SearchAllFields();
             else Console.WriteLine("Невірний пункт меню.");
         }
 
@@ -177,6 +178,26 @@ namespace Museum
                 }
             }
             if (found == 0) Console.WriteLine("Експонатів за цей період немає.");
+        }
+
+        static void SearchAllFields()
+        {
+            string part = ReadText("Введіть слово для пошуку в усіх полях: ");
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                bool match = HasText(names[i], part)
+                    || HasText(authors[i], part)
+                    || HasText(conditions[i], part)
+                    || HasText(sectionNames[sectionCodes[i] - 1], part)
+                    || HasText(years[i].ToString(), part);
+                if (match)
+                {
+                    PrintExhibit(i);
+                    found++;
+                }
+            }
+            Console.WriteLine("Знайдено: " + found);
         }
 
         static bool HasText(string text, string part)

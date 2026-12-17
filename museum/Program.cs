@@ -32,6 +32,7 @@ namespace Museum
                 string choice = Console.ReadLine();
                 if (choice == "1") AddExhibit();
                 else if (choice == "2") ShowAllExhibits();
+                else if (choice == "3") SearchMenu();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -43,6 +44,7 @@ namespace Museum
             Console.WriteLine("=== МУЗЕЙ ===");
             Console.WriteLine("1 - додати експонат");
             Console.WriteLine("2 - показати всі експонати");
+            Console.WriteLine("3 - пошук експонатів");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -101,11 +103,61 @@ namespace Museum
             Console.WriteLine("№  Назва | Автор | Рік | Розділ | Вартість | Стан | Виставлений");
             for (int i = 0; i < count; i++)
             {
-                string shown = exhibited[i] ? "так" : "ні";
-                Console.WriteLine(ids[i] + "  " + names[i] + " | " + authors[i] + " | " + years[i]
-                    + " | " + sectionNames[sectionCodes[i] - 1] + " | " + values[i].ToString("F2")
-                    + " | " + conditions[i] + " | " + shown);
+                PrintExhibit(i);
             }
+        }
+
+        static void SearchMenu()
+        {
+            Console.WriteLine("Пошук: 1 - за назвою, 2 - за автором");
+            string choice = ReadText("Ваш вибір: ");
+            if (choice == "1") SearchByName();
+            else if (choice == "2") SearchByAuthor();
+            else Console.WriteLine("Невірний пункт меню.");
+        }
+
+        static void SearchByName()
+        {
+            string part = ReadText("Введіть частину назви: ");
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (HasText(names[i], part))
+                {
+                    PrintExhibit(i);
+                    found++;
+                }
+            }
+            if (found == 0) Console.WriteLine("Нічого не знайдено.");
+        }
+
+        static void SearchByAuthor()
+        {
+            string part = ReadText("Введіть частину імені автора: ");
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (HasText(authors[i], part))
+                {
+                    PrintExhibit(i);
+                    found++;
+                }
+            }
+            if (found == 0) Console.WriteLine("Нічого не знайдено.");
+        }
+
+        static bool HasText(string text, string part)
+        {
+            if (string.IsNullOrEmpty(part)) return false;
+            return text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        static void PrintExhibit(int i)
+        {
+            string shown = exhibited[i] ? "так" : "ні";
+            Console.WriteLine(ids[i] + "  " + names[i] + " | " + authors[i] + " | " + years[i]
+                + " | " + sectionNames[sectionCodes[i] - 1] + " | " + values[i].ToString("F2")
+                + " | " + conditions[i] + " | " + shown);
         }
 
         static string ReadText(string prompt)

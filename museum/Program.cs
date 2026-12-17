@@ -34,6 +34,7 @@ namespace Museum
                 else if (choice == "2") ShowAllExhibits();
                 else if (choice == "3") SearchMenu();
                 else if (choice == "4") DeleteExhibit();
+                else if (choice == "5") SeedExhibits();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -47,6 +48,7 @@ namespace Museum
             Console.WriteLine("2 - показати всі експонати");
             Console.WriteLine("3 - пошук експонатів");
             Console.WriteLine("4 - видалити експонат");
+            Console.WriteLine("5 - додати тестові дані");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -227,11 +229,6 @@ namespace Museum
 
         static void DeleteExhibit()
         {
-            if (count == 0)
-            {
-                Console.WriteLine("Експонатів немає.");
-                return;
-            }
             int id = ReadInt("Введіть інвентарний номер: ", 1, 1000000);
             int index = FindIndexById(id);
             if (index == -1)
@@ -247,7 +244,7 @@ namespace Museum
                 return;
             }
             RemoveAt(index);
-            Console.WriteLine("Експонат видалено. Залишилось експонатів: " + count + ".");
+            Console.WriteLine("Експонат видалено.");
         }
 
         static void RemoveAt(int index)
@@ -264,14 +261,14 @@ namespace Museum
                 exhibited[i] = exhibited[i + 1];
             }
             count--;
-            ids[count] = 0;
-            names[count] = null;
-            authors[count] = null;
-            years[count] = 0;
-            sectionCodes[count] = 0;
-            values[count] = 0;
-            conditions[count] = null;
-            exhibited[count] = false;
+        }
+
+        static void SeedExhibits()
+        {
+            StoreExhibit("Лісовий ранок", "Олена Коваль", 1998, 1, 1500.00, "добрий", true);
+            StoreExhibit("Козацька шабля", "невідомий майстер", 1750, 3, 8000.00, "потребує реставрації", false);
+            StoreExhibit("Бронзовий кінь", "Андрій Гайдук", 1960, 2, 4200.00, "добрий", true);
+            Console.WriteLine("Додано тестових експонатів: 3.");
         }
 
         static string ReadText(string prompt)

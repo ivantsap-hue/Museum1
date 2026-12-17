@@ -7,6 +7,7 @@ namespace Museum
     {
         const int Capacity = 100;
         const int SectionCount = 5;
+        const int ConditionCount = 2;
         const int SampleCount = 8;
         const double RestorationFactor = 0.6;
         const int NameWidth = 22;
@@ -21,6 +22,7 @@ namespace Museum
         static bool[] exhibited = new bool[Capacity];
 
         static string[] sectionNames = { "Живопис", "Скульптура", "Зброя", "Монети", "Меблі" };
+        static string[] conditionNames = { "добрий", "реставрація" };
 
         static int count = 0;
         static int nextId = 1;
@@ -40,6 +42,7 @@ namespace Museum
                 else if (choice == "5") SeedExhibits();
                 else if (choice == "6") ShowAbout();
                 else if (choice == "7") ShowTable();
+                else if (choice == "8") ShowGrid();
                 else if (choice == "0") running = false;
                 else Console.WriteLine("Невірний пункт меню.");
                 Console.WriteLine();
@@ -56,8 +59,45 @@ namespace Museum
             Console.WriteLine("5 - додати тестові дані");
             Console.WriteLine("6 - про програму");
             Console.WriteLine("7 - таблиця експонатів");
+            Console.WriteLine("8 - таблиця за розділами і станом");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
+        }
+
+        static double[,] BuildGrid()
+        {
+            double[,] grid = new double[SectionCount, ConditionCount];
+            for (int i = 0; i < count; i++)
+            {
+                int section = sectionCodes[i] - 1;
+                int condition = ConditionIndex(conditions[i]);
+                grid[section, condition] += 1;
+            }
+            return grid;
+        }
+
+        static int ConditionIndex(string condition)
+        {
+            if (condition == "потребує реставрації") return 1;
+            return 0;
+        }
+
+        static void ShowGrid()
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Експонатів немає.");
+                return;
+            }
+            double[,] grid = BuildGrid();
+            Console.WriteLine("Розділ".PadRight(14) + conditionNames[0].PadLeft(14) + conditionNames[1].PadLeft(14));
+            Console.WriteLine(new string('-', 42));
+            for (int s = 0; s < SectionCount; s++)
+            {
+                Console.WriteLine(sectionNames[s].PadRight(14)
+                    + grid[s, 0].ToString("F0").PadLeft(14)
+                    + grid[s, 1].ToString("F0").PadLeft(14));
+            }
         }
 
         static void ShowTable()

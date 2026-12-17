@@ -8,6 +8,7 @@ namespace Museum
         const int Capacity = 100;
         const int SectionCount = 5;
         const int SampleCount = 8;
+        const double RestorationFactor = 0.6;
 
         static int[] ids = new int[Capacity];
         static string[] names = new string[Capacity];
@@ -65,16 +66,23 @@ namespace Museum
                 Console.WriteLine("Експонатів немає.");
                 return;
             }
-            Console.WriteLine("No  Назва                  Розділ        Вартість");
-            Console.WriteLine(new string('-', 55));
+            Console.WriteLine("No  Назва                  Розділ        Вартість   З урах. стану");
+            Console.WriteLine(new string('-', 68));
             for (int i = 0; i < count; i++)
             {
                 string section = sectionNames[sectionCodes[i] - 1];
                 Console.WriteLine(ids[i].ToString().PadRight(4)
                     + names[i].PadRight(22)
                     + section.PadRight(14)
-                    + values[i].ToString("F2").PadLeft(10));
+                    + values[i].ToString("F2").PadLeft(10)
+                    + "  " + CalculateValue(values[i], conditions[i]).ToString("F2").PadLeft(10));
             }
+        }
+
+        static double CalculateValue(double value, string condition)
+        {
+            if (condition == "потребує реставрації") return value * RestorationFactor;
+            return value;
         }
 
         static void AddExhibit()

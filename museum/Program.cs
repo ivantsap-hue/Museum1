@@ -117,6 +117,10 @@ namespace Museum
                 + colTotals[0].ToString("F0").PadLeft(14)
                 + colTotals[1].ToString("F0").PadLeft(14)
                 + grandTotal.ToString("F0").PadLeft(14));
+
+            bool ok = Math.Abs(grandTotal - count) < 1e-6;
+            Console.WriteLine("Перевірка: сума по таблиці " + (ok ? "збігається" : "НЕ збігається")
+                + " з кількістю експонатів (" + count + ").");
         }
 
         static void ShowTable()
